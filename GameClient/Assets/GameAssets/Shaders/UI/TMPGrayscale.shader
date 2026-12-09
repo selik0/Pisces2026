@@ -1,12 +1,12 @@
-// Simplified SDF shader with grayscale strength:
+// 基于 TMP Mobile Distance Field 的 TMP 文本灰度 Shader。
 // - No Shading Option (bevel / bump / env map)
 // - No Glow Option
 // - Softness is applied on both side of the outline
 
-Shader "TextMeshPro/Mobile/Distance Field Grayscale" {
+Shader "TextMeshPro/Mobile/Distance Field Text Grayscale" {
 
 Properties {
-	_Grayscale			("Grayscale", Range(0,1)) = 0
+	_GrayColor			("Gray Color", Color) = (1,1,1,1)
 
 	[HDR]_FaceColor     ("Face Color", Color) = (1,1,1,1)
 	_FaceDilate			("Face Dilate", Range(-1,1)) = 0
@@ -92,9 +92,9 @@ SubShader {
 
 		#include "UnityCG.cginc"
 		#include "UnityUI.cginc"
-		#include "../../TextMesh Pro/Shaders/TMPro_Properties.cginc"
+		#include "../../../TextMesh Pro/Shaders/TMPro_Properties.cginc"
 
-		half _Grayscale;
+		fixed4 _GrayColor;
 
 		struct vertex_t {
 			UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -227,8 +227,10 @@ SubShader {
 			clip(c.a - 0.001);
 			#endif
 
+			// 对 TMP 文本最终颜色使用与 UI 图片相同的感知亮度算法。
 			half luminance = dot(c.rgb, half3(0.299h, 0.587h, 0.114h));
-			c.rgb = lerp(c.rgb, luminance.xxx, saturate(_Grayscale));
+			half3 grayscaleColor = luminance.xxx * _GrayColor.rgb;
+			c.rgb = grayscaleColor;
 
 			return c;
 		}
